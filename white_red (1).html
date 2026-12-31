@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCHIVE // DOSSIER — 메인 &amp; 서브 캐릭터 아카이브</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crimson: {
+              DEFAULT: '#C8102E',
+              dark: '#8B0000',
+              soft: '#FAF8F8',
+              border: '#E8D5D8',
+            },
+            ink: '#111111',
+            paper: '#FFFFFF',
+            panel: '#FAF8F8',
+          },
+          fontFamily: {
+            sans: ['Pretendard', 'Noto Sans KR', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      background-color: #FFFFFF;
+      color: #111111;
+    }
+
+    ::selection {
+      background-color: #C8102E;
+      color: #FFFFFF;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF8F8; }
+    ::-webkit-scrollbar-thumb { background: #E8D5D8; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C8102E; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes eqBar {
+      0%, 100% { height: 22%; }
+      50% { height: 100%; }
+    }
+    .eq-bar {
+      width: 2.5px;
+      background-color: #C8102E;
+      border-radius: 1px;
+      height: 22%;
+      transition: height 0.2s ease;
+    }
+    .playing .eq-bar:nth-child(1) { animation: eqBar 0.72s ease-in-out infinite 0.0s; }
+    .playing .eq-bar:nth-child(2) { animation: eqBar 0.55s ease-in-out infinite 0.14s; }
+    .playing .eq-bar:nth-child(3) { animation: eqBar 0.85s ease-in-out infinite 0.28s; }
+    .playing .eq-bar:nth-child(4) { animation: eqBar 0.62s ease-in-out infinite 0.1s; }
+
+    .corner-frame {
+      position: relative;
+    }
+    .corner-frame::before,
+    .corner-frame::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #C8102E;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .corner-frame::before {
+      top: -6px;
+      left: -6px;
+      border-top: 3px solid #C8102E;
+      border-left: 3px solid #C8102E;
+    }
+    .corner-frame::after {
+      bottom: -6px;
+      right: -6px;
+      border-bottom: 3px solid #C8102E;
+      border-right: 3px solid #C8102E;
+    }
+
+    .bg-editorial-grid {
+      background-image: radial-gradient(rgba(17, 17, 17, 0.055) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    input[type="range"].crimson-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3px;
+      background: #E8D5D8;
+      outline: none;
+    }
+    input[type="range"].crimson-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      background: #C8102E;
+      cursor: pointer;
+      border-radius: 1px;
+    }
+  </style>
+</head>
+<body class="bg-panel text-ink antialiased min-h-screen flex flex-col">
+
+  <!-- 상단 강조 라인 -->
+  <div class="h-1 w-full bg-crimson fixed top-0 left-0 z-50"></div>
+
+  <!-- 1. 상단 고정 BGM 플레이어 및 내비게이션 -->
+  <header class="sticky top-1 z-40 bg-white/95 backdrop-blur-md border-b border-crimson-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="w-2.5 h-2.5 bg-crimson inline-block"></span>
+        <span id="siteTitleDisplay" class="font-serif font-bold tracking-wide text-base sm:text-lg">
+          ARCHIVE // DOSSIER
+        </span>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-6 text-[11px] font-bold tracking-[0.16em] uppercase text-neutral-500">
+        <a href="#section-spotlight" class="hover:text-crimson transition-colors">메인 스포트라이트</a>
+        <a href="#section-roster" class="hover:text-crimson transition-colors">전체 캐릭터</a>
+        <a href="#section-couples" class="hover:text-crimson transition-colors">커플 아카이브</a>
+        <a href="#section-detail" class="hover:text-crimson transition-colors">상세 / 프롬프트 / 선물</a>
+      </nav>
+
+      <div class="flex items-center gap-2 bg-panel border border-neutral-200 px-2.5 py-1.5 rounded-sm">
+        <button id="bgmPlayBtn" type="button" class="w-7 h-7 flex items-center justify-center bg-ink hover:bg-crimson text-white transition-colors rounded-sm shrink-0" title="배경음악 재생 / 일시정지">
+          <svg id="bgmPlayIcon" class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="bgmPauseIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+        </button>
+
+        <div id="bgmEq" class="flex items-end gap-[2px] h-4 w-4 shrink-0">
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+        </div>
+
+        <div class="hidden sm:flex flex-col max-w-[130px] overflow-hidden">
+          <span id="bgmTrackTitle" class="text-[11px] font-bold leading-none truncate">붉은 야상곡</span>
+          <span id="bgmStatusText" class="text-[9px] text-neutral-500 font-mono mt-0.5">정지됨</span>
+        </div>
+
+        <input id="bgmVolume" type="range" min="0" max="1" step="0.05" value="0.4" class="hidden md:block crimson-slider w-16" title="볼륨" />
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- 2. 메인 스포트라이트 -->
+    <section id="section-spotlight" class="border-b border-neutral-200 bg-editorial-grid">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
+          <div class="flex items-center gap-2.5">
+            <span class="bg-crimson text-white font-mono text-[10px] font-bold tracking-[0.2em] px-2.5 py-1 uppercase">MAIN</span>
+            <span class="font-mono text-[11px] text-neutral-500 tracking-widest uppercase">대표 캐릭터 스포트라이트</span>
+          </div>
+          <span class="text-xs text-neutral-500 hidden sm:inline">캐릭터 기록보관소</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div class="lg:col-span-5">
+            <div class="corner-frame bg-white border border-crimson-border p-2 shadow-sm">
+              <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100 group">
+                <img id="heroPortrait" src="" alt="메인 캐릭터" class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
+                <div class="absolute top-3 left-3 bg-crimson text-white font-mono text-[10px] font-bold px-2.5 py-1 tracking-widest uppercase">
+                  MAIN // <span id="heroCode">01</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-6">
+            <div>
+              <p class="font-mono text-xs font-semibold text-crimson tracking-[0.18em] uppercase mb-2">
+                주인공 기록
+              </p>
+              <h1 id="heroNameKr" class="text-4xl sm:text-6xl font-black tracking-tight text-ink leading-none">
+                세이렌
+              </h1>
+              <p id="heroNameEn" class="font-serif italic text-xl sm:text-2xl text-neutral-500 mt-2">
+                SEIREN
+              </p>
+            </div>
+
+            <blockquote class="border-l-4 border-crimson pl-4 py-1.5 bg-white/80">
+              <p id="heroQuote" class="text-base sm:text-lg font-medium text-ink leading-relaxed"></p>
+            </blockquote>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-white border border-crimson-border p-3">
+                <p class="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">나이</p>
+                <p id="heroAge" class="text-sm font-bold mt-1">-</p>
+              </div>
+              <div class="bg-white border border-crimson-border p-3">
+                <p class="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">키</p>
+                <p id="heroHeight" class="text-sm font-bold mt-1">-</p>
+              </div>
+              <div class="bg-white border border-crimson-border p-3">
+                <p class="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">소속</p>
+                <p id="heroAffiliation" class="text-sm font-bold mt-1 truncate">-</p>
+              </div>
+            </div>
+
+            <p id="heroBio" class="text-sm text-neutral-700 leading-7 bg-white/90 border border-crimson-border p-4 whitespace-pre-line"></p>
+
+            <div id="heroTags" class="flex flex-wrap gap-1.5"></div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button id="heroJumpPromptBtn" type="button" class="px-5 py-2.5 text-xs font-bold bg-crimson text-white hover:bg-crimson-dark transition-colors rounded-sm uppercase tracking-wider">
+                메인 프롬프트 보기 →
+              </button>
+              <button id="heroJumpGiftBtn" type="button" class="px-5 py-2.5 text-xs font-bold bg-ink text-white hover:bg-crimson transition-colors rounded-sm uppercase tracking-wider">
+                선물 갤러리 보기 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 전체 캐릭터 목록 (메인/서브 필터 + 클릭형 태그 필터) -->
+    <section id="section-roster" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-b border-crimson-border bg-white">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-[11px] font-semibold tracking-widest text-crimson uppercase">1구역 // 캐릭터 목록</span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-0.5">
+            전체 캐릭터 목록 <span id="rosterCount" class="font-mono text-base font-medium text-neutral-400 ml-1">(5)</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-neutral-500 mt-1">태그 버튼을 클릭해 원하는 캐릭터를 바로 찾는다. 카드를 누르면 아래 상세 영역으로 이동한다.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5" id="rosterFilterChips">
+          <button data-filter="ALL" type="button" class="filter-chip px-3 py-1.5 text-[11px] font-bold bg-ink text-white border border-ink rounded-sm">전체</button>
+          <button data-filter="MAIN" type="button" class="filter-chip px-3 py-1.5 text-[11px] font-bold bg-white text-neutral-600 border border-neutral-300 hover:border-crimson rounded-sm">메인</button>
+          <button data-filter="SUB" type="button" class="filter-chip px-3 py-1.5 text-[11px] font-bold bg-white text-neutral-600 border border-neutral-300 hover:border-crimson rounded-sm">서브</button>
+        </div>
+      </div>
+
+      <div class="mb-6 bg-panel border border-crimson-border p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="font-mono text-[10px] font-bold tracking-widest text-crimson uppercase">태그 필터</span>
+          <button id="clearTagFilterBtn" type="button" class="hidden text-[11px] font-bold text-neutral-500 hover:text-crimson underline">태그 선택 해제</button>
+        </div>
+        <div id="tagFilterBar" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="rosterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
+    </section>
+
+    <!-- 4. 커플 아카이브 -->
+    <section id="section-couples" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-b border-crimson-border bg-panel bg-editorial-grid">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono text-[11px] font-semibold tracking-widest text-crimson uppercase">2구역 // 커플 기록</span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-0.5">
+            커플 아카이브 <span id="coupleCount" class="font-mono text-base font-medium text-neutral-400 ml-1">(1)</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-neutral-500 mt-1">편집 모드의 커플 수정에서 페어를 추가하거나 수정·삭제할 수 있다.</p>
+        </div>
+      </div>
+
+      <div id="coupleGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- 5. 선택된 캐릭터 상세 (프로필 / 프롬프트 / 선물 갤러리) -->
+    <section id="section-detail" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 bg-white">
+      <div class="border-b border-ink pb-4 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="detailBadge" class="font-mono text-[10px] font-bold px-2 py-0.5 bg-crimson text-white uppercase tracking-widest">MAIN</span>
+            <span class="font-mono text-[11px] text-neutral-400 uppercase tracking-wider">선택된 캐릭터 상세</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight flex items-baseline gap-2">
+            <span id="detailNameKr">세이렌</span>
+            <span id="detailNameEn" class="font-serif italic text-lg font-medium text-neutral-400">SEIREN</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 border-b border-crimson-border mb-8 overflow-x-auto">
+        <button data-tab="profile" type="button" class="detail-tab px-5 py-3 text-xs font-bold tracking-widest uppercase border-b-2 border-crimson text-crimson shrink-0">
+          프로필
+        </button>
+        <button data-tab="prompt" type="button" class="detail-tab px-5 py-3 text-xs font-bold tracking-widest uppercase border-b-2 border-transparent text-neutral-500 hover:text-ink shrink-0">
+          프롬프트
+        </button>
+        <button data-tab="gallery" type="button" class="detail-tab px-5 py-3 text-xs font-bold tracking-widest uppercase border-b-2 border-transparent text-neutral-500 hover:text-ink shrink-0">
+          선물 갤러리
+        </button>
+      </div>
+
+      <!-- 탭 1: 프로필 -->
+      <div id="tab-panel-profile" class="detail-panel animate-fade-up">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-4">
+            <div class="bg-panel border border-neutral-200 p-2">
+              <div class="relative aspect-[3/4] overflow-hidden bg-neutral-100">
+                <img id="detailPortrait" src="" alt="선택된 캐릭터" class="w-full h-full object-cover object-top" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-6">
+            <blockquote class="border-l-4 border-crimson pl-4 py-1.5 bg-panel">
+              <p id="detailQuote" class="text-base font-medium text-ink"></p>
+            </blockquote>
+
+            <div class="border-t border-b border-neutral-200 divide-y divide-neutral-100 text-sm">
+              <div class="grid grid-cols-3 py-3">
+                <span class="font-mono text-xs text-neutral-500 uppercase">나이</span>
+                <span id="detailAge" class="col-span-2 font-semibold"></span>
+              </div>
+              <div class="grid grid-cols-3 py-3">
+                <span class="font-mono text-xs text-neutral-500 uppercase">신장</span>
+                <span id="detailHeight" class="col-span-2 font-semibold"></span>
+              </div>
+              <div class="grid grid-cols-3 py-3">
+                <span class="font-mono text-xs text-neutral-500 uppercase">소속</span>
+                <span id="detailAffiliation" class="col-span-2 font-semibold"></span>
+              </div>
+              <div class="grid grid-cols-3 py-3 items-center">
+                <span class="font-mono text-xs text-neutral-500 uppercase">태그</span>
+                <div id="detailTags" class="col-span-2 flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
+            <div class="bg-panel border border-neutral-200 p-5 bg-editorial-grid">
+              <h3 class="font-mono text-xs font-bold text-crimson uppercase tracking-widest mb-2">외형 및 메모</h3>
+              <p id="detailBio" class="text-sm text-neutral-700 leading-7 whitespace-pre-line"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 탭 2: 프롬프트 -->
+      <div id="tab-panel-prompt" class="detail-panel hidden animate-fade-up">
+        <p class="text-xs sm:text-sm text-neutral-500 mb-6">AI 이미지 생성용 긍정·부정 프롬프트와 메모를 복사해 사용할 수 있다.</p>
+        <div id="promptList" class="space-y-5"></div>
+      </div>
+
+      <!-- 탭 3: 선물 갤러리 -->
+      <div id="tab-panel-gallery" class="detail-panel hidden animate-fade-up">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-2">
+            <button id="giftFilterCharBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-ink text-white border border-ink rounded-sm">
+              이 캐릭터 선물만 보기
+            </button>
+            <button id="giftFilterAllBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-white text-neutral-600 border border-neutral-300 hover:border-crimson rounded-sm">
+              전체 캐릭터 선물 모아보기
+            </button>
+          </div>
+        </div>
+        <div id="giftGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. 푸터 (■ 버튼이 숨겨진 PIN 편집 트리거) -->
+  <footer class="border-t border-crimson-border bg-panel mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p class="font-serif font-bold text-sm flex items-center justify-center sm:justify-start gap-1.5">
+          <button id="secretEditBtn" type="button" title="관리자 편집" aria-label="관리자 편집" class="text-crimson hover:scale-110 active:scale-95 transition-transform cursor-pointer leading-none">■</button>
+          <span>ARCHIVE // DOSSIER</span>
+        </p>
+        <p class="text-[11px] text-neutral-500 mt-1">
+          공개 열람 전용 아카이브이다.
+        </p>
+      </div>
+
+      <div id="adminToolbar" class="hidden flex-wrap items-center gap-2">
+        <span class="font-mono text-[10px] text-crimson font-bold uppercase px-2 py-1 bg-white border border-crimson-border">편집 모드</span>
+        <button id="openCharEditorBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-ink text-white hover:bg-crimson rounded-sm">캐릭터/사진 수정</button>
+        <button id="openPromptEditorBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-ink text-white hover:bg-crimson rounded-sm">프롬프트 수정</button>
+        <button id="openCoupleEditorBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-ink text-white hover:bg-crimson rounded-sm">커플 수정</button>
+        <button id="openGiftEditorBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-ink text-white hover:bg-crimson rounded-sm">선물 수정</button>
+        <button id="openBgmEditorBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-ink text-white hover:bg-crimson rounded-sm">BGM 수정</button>
+        <button id="openSiteEditorBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-ink text-white hover:bg-crimson rounded-sm">사이트/캐릭터 관리</button>
+        <button id="resetLocalBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-white border border-neutral-300 hover:border-crimson rounded-sm">로컬 초기화</button>
+        <button id="lockAdminBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-crimson text-white rounded-sm">잠금</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 라이트박스 -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-black/92 hidden items-center justify-center p-4">
+    <button id="lightboxClose" type="button" class="absolute top-5 right-5 text-white/70 hover:text-crimson text-3xl font-light leading-none z-10">&times;</button>
+    <button id="lightboxPrev" type="button" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-crimson text-3xl p-2 z-10">&#8249;</button>
+    <button id="lightboxNext" type="button" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-crimson text-3xl p-2 z-10">&#8250;</button>
+    <div class="max-w-4xl w-full flex flex-col items-center">
+      <img id="lightboxImg" src="" alt="선물 확대" class="max-h-[75vh] w-auto object-contain border border-white/15 shadow-2xl" />
+      <div class="mt-4 text-center text-white">
+        <p id="lightboxTitle" class="text-base font-bold"></p>
+        <p class="font-mono text-xs text-neutral-300 mt-1">
+          <span id="lightboxGiver" class="text-crimson font-semibold"></span> · <span id="lightboxDate"></span>
+        </p>
+        <p id="lightboxMemo" class="text-xs text-neutral-400 mt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN 모달 -->
+  <div id="pinModal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="bg-white border border-crimson-border w-full max-w-xs p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-mono text-xs font-bold text-crimson uppercase tracking-widest">관리자 PIN</h3>
+        <button id="pinCloseBtn" type="button" class="text-neutral-400 hover:text-ink text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-neutral-600">편집 모드를 열려면 PIN을 입력한다. (기본값: <span class="font-mono">1040</span>)</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="PIN 입력" class="w-full px-3 py-2 text-sm border border-neutral-300 focus:border-crimson outline-none rounded-sm font-mono" />
+      <div class="flex justify-end gap-2">
+        <button id="pinCancelBtn" type="button" class="px-3 py-1.5 text-xs font-bold border border-neutral-300 rounded-sm">취소</button>
+        <button id="pinSubmitBtn" type="button" class="px-4 py-1.5 text-xs font-bold bg-crimson text-white rounded-sm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 통합 편집기 모달 -->
+  <div id="editorModal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-white border border-crimson-border w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-crimson-border flex items-center justify-between">
+        <h3 id="editorTitle" class="font-mono text-xs font-bold text-crimson uppercase tracking-widest">편집기</h3>
+        <button id="editorCloseBtn" type="button" class="text-neutral-400 hover:text-ink text-2xl leading-none">&times;</button>
+      </div>
+      <div id="editorBody" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+      <div class="px-5 py-3.5 border-t border-crimson-border bg-panel flex items-center justify-between gap-2">
+        <span id="editorHint" class="text-[11px] text-neutral-500">이 브라우저에만 저장된다.</span>
+        <div class="flex gap-2 shrink-0">
+          <button id="editorCancelBtn" type="button" class="px-3 py-1.5 text-xs font-bold border border-neutral-300 bg-white rounded-sm">닫기</button>
+          <button id="editorSaveBtn" type="button" class="px-4 py-1.5 text-xs font-bold bg-crimson text-white rounded-sm">저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-ink text-white border-l-4 border-crimson px-5 py-2.5 text-xs font-bold shadow-xl pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    복사됨!
+  </div>
+
+  <script>
+    const ADMIN_PIN = '1040';
+    const STORAGE_KEY = 'ARCHIVE_DOSSIER_OVERRIDE_V1';
+
+    const ARCHIVE_DATA = {
+      siteTitle: 'ARCHIVE // DOSSIER',
+      mainCharId: 'c-seiren',
+      selectedCharId: 'c-seiren',
+      bgmTitle: '붉은 야상곡',
+      bgmUrl: '',
+      characters: [
+        {
+          id: 'c-seiren',
+          code: '01',
+          nameKr: '세이렌',
+          nameEn: 'SEIREN',
+          age: '23세',
+          height: '171cm',
+          affiliation: '무소속',
+          tags: ['백발', '적안', '메인', '우아함', '레드 포인트'],
+          quote: '“내 이름이 불릴 때는, 이미 모든 계산이 끝난 뒤야.”',
+          bio: '고요하고 절제된 태도로 주변을 압도하는 중심 캐릭터이다.\n순백의 의상 위에 붉은색 리본이나 보석으로 강렬한 대비를 준다.',
+          portrait: 'https://placehold.co/600x800/111111/FFFFFF?text=MAIN+01%0ASEIREN',
+          prompts: [
+            {
+              id: 'p-1',
+              title: '기본 에디토리얼 포트레이트',
+              model: 'NAI V3',
+              positive: '1girl, solo, long silver white hair, sharp crimson eyes, elegant white coat, crimson red ribbon brooch, calm expression, high contrast editorial photography, pure white background, masterpiece, best quality',
+              negative: 'lowres, bad anatomy, bad hands, text, watermark, blurry, worst quality, low quality, jpeg artifacts',
+              notes: 'Steps: 28 / CFG: 5.5 / Seed: 192044'
+            }
+          ],
+          gifts: [
+            {
+              id: 'g-1',
+              title: '첫 메인 축전',
+              giver: 'From. 민서님',
+              date: '2026-12-10',
+              memo: '흰색과 붉은색 대비가 예쁘게 나온 선물이다.',
+              image: 'https://placehold.co/700x700/FDF2F4/C41E3A?text=SEIREN+GIFT+01'
+            }
+          ]
+        },
+        {
+          id: 'c-kyle',
+          code: '02',
+          nameKr: '카일',
+          nameEn: 'KYLE',
+          age: '26세',
+          height: '185cm',
+          affiliation: '경호팀',
+          tags: ['흑발', '수트', '장신', '서브'],
+          quote: '“뒷일은 신경 쓰지 마십시오. 제가 정리하겠습니다.”',
+          bio: '세이렌의 곁을 묵묵히 지키는 서브 캐릭터이다.',
+          portrait: 'https://placehold.co/600x800/222222/FFFFFF?text=SUB+02%0AKYLE',
+          prompts: [],
+          gifts: []
+        },
+        {
+          id: 'c-yuha',
+          code: '03',
+          nameKr: '유하',
+          nameEn: 'YUHA',
+          age: '19세',
+          height: '162cm',
+          affiliation: '정보부',
+          tags: ['단발', '발랄함', '해커', '서브'],
+          quote: '“찾아냈어! 세이렌 언니가 좋아할 만한 정보!”',
+          bio: '분위기 메이커 역할을 맡고 있는 서브 캐릭터이다.',
+          portrait: 'https://placehold.co/600x800/C41E3A/FFFFFF?text=SUB+03%0AYUHA',
+          prompts: [],
+          gifts: []
+        },
+        {
+          id: 'c-bellatrix',
+          code: '04',
+          nameKr: '벨라트릭스',
+          nameEn: 'BELLATRIX',
+          age: '24세',
+          height: '168cm',
+          affiliation: '외부 협력',
+          tags: ['장발', '레드 립', '라이벌', '서브'],
+          quote: '“우아하게 이기는 법을 아는 건 나뿐인 줄 알았는데.”',
+          bio: '세이렌과 미묘한 긴장 관계를 유지하는 라이벌 포지션이다.',
+          portrait: 'https://placehold.co/600x800/9B111E/FFFFFF?text=SUB+04%0ABELLATRIX',
+          prompts: [],
+          gifts: []
+        },
+        {
+          id: 'c-noah',
+          code: '05',
+          nameKr: '노아',
+          nameEn: 'NOAH',
+          age: '21세',
+          height: '177cm',
+          affiliation: '아뜰리에',
+          tags: ['금발', '안경', '디자이너', '서브'],
+          quote: '“오늘의 붉은색은 어제보다 조금 더 짙게 써볼까.”',
+          bio: '의상과 소품을 전담하는 아뜰리에 주인이다.',
+          portrait: 'https://placehold.co/600x800/333333/FFFFFF?text=SUB+05%0ANOAH',
+          prompts: [],
+          gifts: []
+        }
+      ],
+      couples: [
+        {
+          id: 'cp-1',
+          charAId: 'c-seiren',
+          charBId: 'c-kyle',
+          title: '세이렌 × 카일',
+          label: 'OFFICIAL PAIRING',
+          date: '2026.12.31',
+          description: '커플이 생기면 이 영역에 페어 이름, 기념일, 관계 한 줄 설명과 대표 이미지를 넣는다.'
+        }
+      ]
+    };
+
+    // 화면 상태 변수
+    let rosterFilter = 'ALL';
+    let selectedTag = null;
+    let giftScope = 'CHAR';
+    let lightboxItems = [];
+    let lightboxIdx = 0;
+
+    // 편집기 상태 변수
+    let isAdminUnlocked = false;
+    let editorMode = 'CHAR';
+    let draftPortraitImage = '';
+
+    let draftPrompts = [];
+    let activePromptEditIdx = -1;
+
+    let draftCouples = [];
+    let activeCoupleEditIdx = -1;
+
+    let draftGifts = [];
+    let activeGiftEditIdx = -1;
+    let draftGiftImage = '';
+
+    let draftBgmTitle = '';
+    let draftBgmUrl = '';
+    let isModalPreviewPlaying = false;
+
+    let draftSiteTitle = '';
+    let draftMainCharId = '';
+    let draftCharacters = [];
+
+    const getMainChar = () => ARCHIVE_DATA.characters.find(c => c.id === ARCHIVE_DATA.mainCharId) || ARCHIVE_DATA.characters[0];
+    const getSelectedChar = () => ARCHIVE_DATA.characters.find(c => c.id === ARCHIVE_DATA.selectedCharId) || ARCHIVE_DATA.characters[0];
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-3');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100', 'translate-y-0');
+        t.classList.add('opacity-0', 'translate-y-3');
+      }, 2000);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('복사됨!');
+      } catch {
+        showToast('복사에 실패했다.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // 로컬 저장소 복원
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.characters) && parsed.characters.length > 0) {
+          ARCHIVE_DATA.characters = parsed.characters;
+          ARCHIVE_DATA.couples = Array.isArray(parsed.couples) ? parsed.couples : ARCHIVE_DATA.couples;
+          ARCHIVE_DATA.mainCharId = parsed.mainCharId || ARCHIVE_DATA.characters[0].id;
+          ARCHIVE_DATA.selectedCharId = parsed.selectedCharId || ARCHIVE_DATA.mainCharId;
+          if (typeof parsed.siteTitle === 'string' && parsed.siteTitle.trim()) {
+            ARCHIVE_DATA.siteTitle = parsed.siteTitle;
+          }
+          if (typeof parsed.bgmTitle === 'string' && parsed.bgmTitle.trim()) {
+            ARCHIVE_DATA.bgmTitle = parsed.bgmTitle;
+          }
+          if (typeof parsed.bgmUrl === 'string') {
+            ARCHIVE_DATA.bgmUrl = parsed.bgmUrl;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('로컬 저장소 복원 실패:', err);
+    }
+
+    function persistLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          siteTitle: ARCHIVE_DATA.siteTitle,
+          characters: ARCHIVE_DATA.characters,
+          couples: ARCHIVE_DATA.couples,
+          mainCharId: ARCHIVE_DATA.mainCharId,
+          selectedCharId: ARCHIVE_DATA.selectedCharId,
+          bgmTitle: ARCHIVE_DATA.bgmTitle,
+          bgmUrl: ARCHIVE_DATA.bgmUrl
+        }));
+      } catch (err) {
+        console.warn('로컬 저장소 저장 실패:', err);
+        showToast('저장 용량 한도를 초과했다. 더 작은 파일이나 URL을 사용해라.');
+      }
+    }
+
+    // 이미지 압축 업로드 헬퍼
+    function compressImageFile(file, maxSize = 900, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('이미지 파일만 선택할 수 있다.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width >= height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            try {
+              const outType = file.type === 'image/png' ? 'image/jpeg' : file.type;
+              resolve(canvas.toDataURL(outType, quality));
+            } catch {
+              resolve(ev.target.result);
+            }
+          };
+          img.onerror = () => reject(new Error('이미지를 불러오지 못했다.'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('파일 읽기에 실패했다.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 렌더링 함수들
+    function renderAll() {
+      document.title = `${ARCHIVE_DATA.siteTitle} — 메인 & 서브 캐릭터 아카이브`;
+      document.getElementById('siteTitleDisplay').textContent = ARCHIVE_DATA.siteTitle;
+      document.getElementById('bgmTrackTitle').textContent = ARCHIVE_DATA.bgmTitle || '붉은 야상곡';
+      renderSpotlight();
+      renderTagFilterBar();
+      renderRoster();
+      renderCouples();
+      renderDetail();
+    }
+
+    function renderSpotlight() {
+      const m = getMainChar();
+      if (!m) return;
+      document.getElementById('heroPortrait').src = m.portrait || '';
+      document.getElementById('heroCode').textContent = m.code || '01';
+      document.getElementById('heroNameKr').textContent = m.nameKr;
+      document.getElementById('heroNameEn').textContent = m.nameEn || '';
+      document.getElementById('heroQuote').textContent = m.quote || '';
+      document.getElementById('heroAge').textContent = m.age || '-';
+      document.getElementById('heroHeight').textContent = m.height || '-';
+      document.getElementById('heroAffiliation').textContent = m.affiliation || '-';
+      document.getElementById('heroBio').textContent = m.bio || '';
+
+      document.getElementById('heroTags').innerHTML = (m.tags || []).map(t =>
+        `<button data-tag-jump="${escapeHtml(t)}" type="button" class="hero-tag-btn px-2.5 py-0.5 text-[11px] font-medium bg-white border border-neutral-300 text-ink hover:border-crimson hover:text-crimson transition-colors">#${escapeHtml(t)}</button>`
+      ).join('');
+
+      document.querySelectorAll('.hero-tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedTag = btn.dataset.tagJump;
+          renderTagFilterBar();
+          renderRoster();
+          document.getElementById('section-roster').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderTagFilterBar() {
+      const allTags = [...new Set(ARCHIVE_DATA.characters.flatMap(c => c.tags || []))];
+      const bar = document.getElementById('tagFilterBar');
+      const clearBtn = document.getElementById('clearTagFilterBtn');
+      clearBtn.classList.toggle('hidden', !selectedTag);
+
+      if (!allTags.length) {
+        bar.innerHTML = `<span class="text-xs text-neutral-400">등록된 태그가 없다.</span>`;
+        return;
+      }
+
+      bar.innerHTML = allTags.map(tag => {
+        const active = selectedTag === tag;
+        return `<button data-tag="${escapeHtml(tag)}" type="button" class="tag-chip px-3 py-1 text-xs font-bold border rounded-sm transition-colors ${
+          active ? 'bg-crimson text-white border-crimson' : 'bg-white text-ink border-neutral-300 hover:border-crimson hover:text-crimson'
+        }">#${escapeHtml(tag)}</button>`;
+      }).join('');
+
+      bar.querySelectorAll('.tag-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.tag;
+          selectedTag = selectedTag === t ? null : t;
+          renderTagFilterBar();
+          renderRoster();
+        });
+      });
+    }
+
+    document.getElementById('clearTagFilterBtn').addEventListener('click', () => {
+      selectedTag = null;
+      renderTagFilterBar();
+      renderRoster();
+    });
+
+    function renderRoster() {
+      const filtered = ARCHIVE_DATA.characters.filter(c => {
+        const isMain = c.id === ARCHIVE_DATA.mainCharId;
+        if (rosterFilter === 'MAIN' && !isMain) return false;
+        if (rosterFilter === 'SUB' && isMain) return false;
+        if (selectedTag && !(c.tags || []).includes(selectedTag)) return false;
+        return true;
+      });
+
+      document.getElementById('rosterCount').textContent = `(${filtered.length}/${ARCHIVE_DATA.characters.length})`;
+      const grid = document.getElementById('rosterGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center border border-dashed border-neutral-300 bg-panel text-sm text-neutral-500">선택한 태그에 해당하는 캐릭터가 없다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const isMain = c.id === ARCHIVE_DATA.mainCharId;
+        const isSelected = c.id === ARCHIVE_DATA.selectedCharId;
+        return `
+          <article data-select-char="${c.id}" class="roster-card cursor-pointer bg-white border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col ${
+            isSelected ? 'border-crimson ring-1 ring-crimson' : 'border-neutral-200 hover:border-ink'
+          }">
+            <div class="relative aspect-[4/5] bg-neutral-100 overflow-hidden">
+              <img src="${c.portrait || ''}" alt="${escapeHtml(c.nameKr)}" class="w-full h-full object-cover object-top" />
+              <span class="absolute top-2 left-2 font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider ${
+                isMain ? 'bg-crimson text-white' : 'bg-ink/85 text-white'
+              }">
+                ${isMain ? 'MAIN' : 'SUB'}
+              </span>
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-baseline justify-between gap-1">
+                  <h3 class="text-sm font-black truncate">${escapeHtml(c.nameKr)}</h3>
+                  <span class="font-mono text-[10px] text-neutral-400">#${escapeHtml(c.code || '--')}</span>
+                </div>
+                <p class="font-serif italic text-[11px] text-neutral-500 truncate">${escapeHtml(c.nameEn || '')}</p>
+              </div>
+              <div class="flex flex-wrap gap-1 pt-1">
+                ${(c.tags || []).slice(0, 3).map(t => `<span class="text-[10px] px-1.5 py-0.5 bg-panel border border-neutral-200 text-neutral-600">#${escapeHtml(t)}</span>`).join('')}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.roster-card').forEach(card => {
+        card.addEventListener('click', () => {
+          ARCHIVE_DATA.selectedCharId = card.dataset.selectChar;
+          persistLocal();
+          renderRoster();
+          renderDetail();
+          document.getElementById('section-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    function renderCouples() {
+      const list = ARCHIVE_DATA.couples || [];
+      document.getElementById('coupleCount').textContent = `(${list.length})`;
+      const grid = document.getElementById('coupleGrid');
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full border border-dashed border-crimson-border bg-white py-12 text-center text-sm text-neutral-500">아직 등록된 커플이 없다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(cp => {
+        const a = ARCHIVE_DATA.characters.find(c => c.id === cp.charAId);
+        const b = ARCHIVE_DATA.characters.find(c => c.id === cp.charBId);
+        return `
+          <article class="bg-white border border-crimson-border p-5 flex flex-col sm:flex-row gap-5 items-center shadow-sm">
+            <div class="flex items-center shrink-0">
+              <div class="w-24 h-28 border-2 border-white shadow bg-neutral-100 overflow-hidden">
+                <img src="${a?.portrait || 'https://placehold.co/240x300/111111/FFFFFF?text=A'}" alt="${escapeHtml(a?.nameKr || 'A')}" class="w-full h-full object-cover object-top" />
+              </div>
+              <div class="w-8 h-8 -mx-3 z-10 rounded-full bg-crimson text-white flex items-center justify-center text-xs font-bold shadow">
+                &times;
+              </div>
+              <div class="w-24 h-28 border-2 border-white shadow bg-neutral-100 overflow-hidden">
+                <img src="${b?.portrait || 'https://placehold.co/240x300/C8102E/FFFFFF?text=B'}" alt="${escapeHtml(b?.nameKr || 'B')}" class="w-full h-full object-cover object-top" />
+              </div>
+            </div>
+            <div class="flex-1 min-w-0 text-center sm:text-left space-y-1.5">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <span class="font-mono text-[10px] font-bold px-2 py-0.5 bg-crimson text-white tracking-widest uppercase">${escapeHtml(cp.label || 'COUPLE')}</span>
+                ${cp.date ? `<span class="font-mono text-[11px] text-neutral-400">${escapeHtml(cp.date)}</span>` : ''}
+              </div>
+              <h3 class="text-lg font-black text-ink">${escapeHtml(cp.title)}</h3>
+              <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">${escapeHtml(cp.description || '')}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderDetail() {
+      const c = getSelectedChar();
+      if (!c) return;
+      const isMain = c.id === ARCHIVE_DATA.mainCharId;
+
+      const badge = document.getElementById('detailBadge');
+      badge.textContent = isMain ? 'MAIN' : 'SUB';
+      badge.className = `font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-widest ${
+        isMain ? 'bg-crimson text-white' : 'bg-ink text-white'
+      }`;
+
+      document.getElementById('detailNameKr').textContent = c.nameKr;
+      document.getElementById('detailNameEn').textContent = c.nameEn || '';
+      document.getElementById('detailPortrait').src = c.portrait || '';
+      document.getElementById('detailQuote').textContent = c.quote || '';
+      document.getElementById('detailAge').textContent = c.age || '-';
+      document.getElementById('detailHeight').textContent = c.height || '-';
+      document.getElementById('detailAffiliation').textContent = c.affiliation || '-';
+      document.getElementById('detailBio').textContent = c.bio || '';
+
+      document.getElementById('detailTags').innerHTML = (c.tags || []).map(t =>
+        `<button data-detail-tag="${escapeHtml(t)}" type="button" class="detail-tag-btn px-2 py-0.5 text-xs bg-white border border-neutral-300 hover:border-crimson hover:text-crimson transition-colors">#${escapeHtml(t)}</button>`
+      ).join('');
+
+      document.querySelectorAll('.detail-tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedTag = btn.dataset.detailTag;
+          renderTagFilterBar();
+          renderRoster();
+          document.getElementById('section-roster').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      renderPrompts();
+      renderGifts();
+    }
+
+    function renderPrompts() {
+      const c = getSelectedChar();
+      const box = document.getElementById('promptList');
+      if (!c.prompts || !c.prompts.length) {
+        box.innerHTML = `<div class="border border-dashed border-neutral-300 bg-panel py-12 text-center text-sm text-neutral-500">등록된 프롬프트가 없다.</div>`;
+        return;
+      }
+
+      box.innerHTML = c.prompts.map(p => `
+        <article class="bg-panel border border-neutral-200 border-l-4 border-l-crimson p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[10px] font-bold px-2 py-0.5 bg-ink text-white tracking-wider">${escapeHtml(p.model || 'PROMPT')}</span>
+            <h4 class="text-sm font-bold">${escapeHtml(p.title)}</h4>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] font-bold text-crimson uppercase">긍정 프롬프트</span>
+              <button data-copy-text="${escapeHtml(p.positive)}" type="button" class="copy-btn px-2.5 py-0.5 text-[10px] font-bold bg-white border border-ink hover:bg-crimson hover:border-crimson hover:text-white transition-colors rounded-sm">복사</button>
+            </div>
+            <pre class="font-mono text-xs bg-white border border-neutral-200 p-3 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(p.positive)}</pre>
+          </div>
+          ${p.negative ? `
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] font-bold text-neutral-500 uppercase">부정 프롬프트</span>
+              <button data-copy-text="${escapeHtml(p.negative)}" type="button" class="copy-btn px-2.5 py-0.5 text-[10px] font-bold bg-white border border-neutral-300 hover:border-ink transition-colors rounded-sm">복사</button>
+            </div>
+            <pre class="font-mono text-xs text-neutral-600 bg-white border border-neutral-200 p-3 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(p.negative)}</pre>
+          </div>` : ''}
+          ${p.notes ? `<p class="font-mono text-[11px] text-neutral-500 pt-1">메모: ${escapeHtml(p.notes)}</p>` : ''}
+        </article>
+      `).join('');
+
+      box.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copyText));
+      });
+    }
+
+    function renderGifts() {
+      const grid = document.getElementById('giftGrid');
+      const items = giftScope === 'ALL'
+        ? ARCHIVE_DATA.characters.flatMap(ch => (ch.gifts || []).map(g => ({ ...g, charId: ch.id, charName: ch.nameKr })))
+        : (getSelectedChar().gifts || []).map(g => ({ ...g, charId: getSelectedChar().id, charName: getSelectedChar().nameKr }));
+
+      lightboxItems = items;
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full border border-dashed border-neutral-300 bg-panel py-14 text-center text-sm text-neutral-500">등록된 선물 사진이 없다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((g, i) => `
+        <figure class="group bg-white border border-neutral-200 overflow-hidden flex flex-col">
+          <div data-lb="${i}" class="gift-thumb relative aspect-square bg-panel overflow-hidden cursor-pointer">
+            <img src="${g.image}" alt="${escapeHtml(g.title)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <span class="absolute top-2 left-2 bg-white/90 text-ink font-mono text-[10px] font-bold px-2 py-0.5 border border-neutral-200">
+              ${escapeHtml(g.charName)}
+            </span>
+          </div>
+          <figcaption class="p-3.5 border-t border-neutral-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-bold truncate">${escapeHtml(g.title)}</p>
+              <p class="text-xs font-semibold text-crimson truncate mt-0.5">${escapeHtml(g.giver)}</p>
+            </div>
+            <span class="font-mono text-[10px] text-neutral-400 shrink-0">${escapeHtml(g.date || '')}</span>
+          </figcaption>
+        </figure>
+      `).join('');
+
+      grid.querySelectorAll('.gift-thumb').forEach(el => {
+        el.addEventListener('click', () => openLightbox(Number(el.dataset.lb)));
+      });
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.detail-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('border-crimson', active);
+        b.classList.toggle('text-crimson', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-neutral-500', !active);
+      });
+      document.querySelectorAll('.detail-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-panel-${tab}`).classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.detail-tab').forEach(b => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+
+    document.getElementById('heroJumpPromptBtn').addEventListener('click', () => {
+      ARCHIVE_DATA.selectedCharId = ARCHIVE_DATA.mainCharId;
+      renderAll();
+      switchTab('prompt');
+      document.getElementById('section-detail').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('heroJumpGiftBtn').addEventListener('click', () => {
+      ARCHIVE_DATA.selectedCharId = ARCHIVE_DATA.mainCharId;
+      renderAll();
+      switchTab('gallery');
+      document.getElementById('section-detail').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        rosterFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach(b => {
+          const active = b === btn;
+          b.className = `filter-chip px-3 py-1.5 text-[11px] font-bold rounded-sm border ${
+            active ? 'bg-ink text-white border-ink' : 'bg-white text-neutral-600 border-neutral-300 hover:border-crimson'
+          }`;
+        });
+        renderRoster();
+      });
+    });
+
+    document.getElementById('giftFilterCharBtn').addEventListener('click', () => {
+      giftScope = 'CHAR';
+      document.getElementById('giftFilterCharBtn').className = 'px-3 py-1.5 text-xs font-bold bg-ink text-white border border-ink rounded-sm';
+      document.getElementById('giftFilterAllBtn').className = 'px-3 py-1.5 text-xs font-bold bg-white text-neutral-600 border border-neutral-300 hover:border-crimson rounded-sm';
+      renderGifts();
+    });
+
+    document.getElementById('giftFilterAllBtn').addEventListener('click', () => {
+      giftScope = 'ALL';
+      document.getElementById('giftFilterAllBtn').className = 'px-3 py-1.5 text-xs font-bold bg-ink text-white border border-ink rounded-sm';
+      document.getElementById('giftFilterCharBtn').className = 'px-3 py-1.5 text-xs font-bold bg-white text-neutral-600 border border-neutral-300 hover:border-crimson rounded-sm';
+      renderGifts();
+    });
+
+    // 라이트박스 제어
+    function openLightbox(idx) {
+      if (!lightboxItems.length) return;
+      lightboxIdx = (idx + lightboxItems.length) % lightboxItems.length;
+      const g = lightboxItems[lightboxIdx];
+      document.getElementById('lightboxImg').src = g.image;
+      document.getElementById('lightboxTitle').textContent = g.title;
+      document.getElementById('lightboxGiver').textContent = `${g.giver} (${g.charName})`;
+      document.getElementById('lightboxDate').textContent = g.date || '';
+      document.getElementById('lightboxMemo').textContent = g.memo || '';
+      const el = document.getElementById('lightboxModal');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const el = document.getElementById('lightboxModal');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxPrev').addEventListener('click', () => openLightbox(lightboxIdx - 1));
+    document.getElementById('lightboxNext').addEventListener('click', () => openLightbox(lightboxIdx + 1));
+    document.getElementById('lightboxModal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightboxModal') closeLightbox();
+    });
+
+    // PIN 잠금 및 관리자 툴바
+    function setAdminUnlocked(unlocked) {
+      isAdminUnlocked = unlocked;
+      const bar = document.getElementById('adminToolbar');
+      bar.classList.toggle('hidden', !unlocked);
+      bar.classList.toggle('flex', unlocked);
+    }
+
+    function openPinModal() {
+      const m = document.getElementById('pinModal');
+      const inp = document.getElementById('pinInput');
+      inp.value = '';
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      setTimeout(() => inp.focus(), 50);
+    }
+
+    function closePinModal() {
+      const m = document.getElementById('pinModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    document.getElementById('secretEditBtn').addEventListener('click', () => {
+      if (isAdminUnlocked) {
+        setAdminUnlocked(false);
+        showToast('편집 모드를 잠갔다.');
+      } else {
+        openPinModal();
+      }
+    });
+
+    document.getElementById('pinCloseBtn').addEventListener('click', closePinModal);
+    document.getElementById('pinCancelBtn').addEventListener('click', closePinModal);
+    document.getElementById('pinSubmitBtn').addEventListener('click', () => {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === ADMIN_PIN) {
+        closePinModal();
+        setAdminUnlocked(true);
+        showToast('편집 모드가 열렸다.');
+      } else {
+        showToast('PIN이 일치하지 않는다.');
+      }
+    });
+
+    document.getElementById('pinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('pinSubmitBtn').click();
+    });
+
+    document.getElementById('lockAdminBtn').addEventListener('click', () => {
+      setAdminUnlocked(false);
+      showToast('편집 모드를 잠갔다.');
+    });
+
+    // 서브 에디터 렌더러: 프롬프트
+    function renderPromptEditorForm() {
+      const listEl = document.getElementById('promptEditorList');
+      const item = activePromptEditIdx >= 0 ? draftPrompts[activePromptEditIdx] : {
+        id: '',
+        title: '',
+        model: 'NAI V3',
+        positive: '',
+        negative: '',
+        notes: ''
+      };
+
+      listEl.innerHTML = draftPrompts.length
+        ? draftPrompts.map((p, idx) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 bg-panel border ${idx === activePromptEditIdx ? 'border-crimson' : 'border-neutral-200'} rounded-sm">
+              <div class="min-w-0">
+                <p class="font-bold truncate">${escapeHtml(p.title || '제목 없음')} <span class="font-mono text-[10px] text-crimson ml-1">${escapeHtml(p.model || '')}</span></p>
+                <p class="text-[11px] text-neutral-500 truncate">${escapeHtml(p.positive || '')}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-prompt-edit="${idx}" class="px-2 py-1 text-[11px] font-bold bg-white border border-neutral-300 hover:border-crimson rounded-sm">수정</button>
+                <button type="button" data-prompt-del="${idx}" class="px-2 py-1 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-crimson hover:text-white rounded-sm">삭제</button>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-neutral-400 text-center py-4 border border-dashed border-neutral-200">등록된 프롬프트가 없다. 아래에서 추가한다.</p>`;
+
+      document.getElementById('pmTitle').value = item.title || '';
+      document.getElementById('pmModel').value = item.model || '';
+      document.getElementById('pmPositive').value = item.positive || '';
+      document.getElementById('pmNegative').value = item.negative || '';
+      document.getElementById('pmNotes').value = item.notes || '';
+      document.getElementById('pmModeLabel').textContent = activePromptEditIdx >= 0
+        ? `프롬프트 #${activePromptEditIdx + 1} 수정 중`
+        : '새 프롬프트 추가 중';
+
+      listEl.querySelectorAll('[data-prompt-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activePromptEditIdx = Number(btn.dataset.promptEdit);
+          renderPromptEditorForm();
+        });
+      });
+
+      listEl.querySelectorAll('[data-prompt-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.promptDel);
+          draftPrompts.splice(idx, 1);
+          if (activePromptEditIdx === idx) activePromptEditIdx = -1;
+          else if (activePromptEditIdx > idx) activePromptEditIdx -= 1;
+          renderPromptEditorForm();
+        });
+      });
+    }
+
+    // 서브 에디터 렌더러: 커플
+    function renderCoupleEditorForm() {
+      const listEl = document.getElementById('coupleEditorList');
+      const chars = ARCHIVE_DATA.characters || [];
+      const firstId = chars[0]?.id || '';
+      const secondId = chars[1]?.id || firstId;
+
+      const item = activeCoupleEditIdx >= 0 ? draftCouples[activeCoupleEditIdx] : {
+        id: '',
+        charAId: firstId,
+        charBId: secondId,
+        title: '',
+        label: 'OFFICIAL PAIRING',
+        date: new Date().toISOString().slice(0, 10).replace(/-/g, '.'),
+        description: ''
+      };
+
+      const charNameById = (id) => chars.find(c => c.id === id)?.nameKr || id || '-';
+
+      listEl.innerHTML = draftCouples.length
+        ? draftCouples.map((cp, idx) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 bg-panel border ${idx === activeCoupleEditIdx ? 'border-crimson' : 'border-neutral-200'} rounded-sm">
+              <div class="min-w-0">
+                <p class="font-bold truncate">${escapeHtml(cp.title || `${charNameById(cp.charAId)} × ${charNameById(cp.charBId)}`)}</p>
+                <p class="text-[11px] text-neutral-500 truncate">
+                  ${escapeHtml(charNameById(cp.charAId))} × ${escapeHtml(charNameById(cp.charBId))}
+                  ${cp.label ? ` · ${escapeHtml(cp.label)}` : ''}
+                  ${cp.date ? ` · ${escapeHtml(cp.date)}` : ''}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-couple-edit="${idx}" class="px-2 py-1 text-[11px] font-bold bg-white border border-neutral-300 hover:border-crimson rounded-sm">수정</button>
+                <button type="button" data-couple-del="${idx}" class="px-2 py-1 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-crimson hover:text-white rounded-sm">삭제</button>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-neutral-400 text-center py-4 border border-dashed border-neutral-200">등록된 커플이 없다. 아래에서 추가한다.</p>`;
+
+      const charOptions = (selectedId) => chars.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === selectedId ? 'selected' : ''}>${escapeHtml(c.nameKr)} (${escapeHtml(c.code || '')})</option>`
+      ).join('');
+
+      document.getElementById('cpCharA').innerHTML = charOptions(item.charAId || firstId);
+      document.getElementById('cpCharB').innerHTML = charOptions(item.charBId || secondId);
+      document.getElementById('cpTitle').value = item.title || '';
+      document.getElementById('cpLabel').value = item.label || '';
+      document.getElementById('cpDate').value = item.date || '';
+      document.getElementById('cpDesc').value = item.description || '';
+      document.getElementById('cpModeLabel').textContent = activeCoupleEditIdx >= 0
+        ? `커플 #${activeCoupleEditIdx + 1} 수정 중`
+        : '새 커플 추가 중';
+
+      listEl.querySelectorAll('[data-couple-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCoupleEditIdx = Number(btn.dataset.coupleEdit);
+          renderCoupleEditorForm();
+        });
+      });
+
+      listEl.querySelectorAll('[data-couple-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.coupleDel);
+          draftCouples.splice(idx, 1);
+          if (activeCoupleEditIdx === idx) activeCoupleEditIdx = -1;
+          else if (activeCoupleEditIdx > idx) activeCoupleEditIdx -= 1;
+          renderCoupleEditorForm();
+        });
+      });
+    }
+
+    // 서브 에디터 렌더러: 선물
+    function renderGiftEditorForm() {
+      const listEl = document.getElementById('giftEditorList');
+      const item = activeGiftEditIdx >= 0 ? draftGifts[activeGiftEditIdx] : {
+        title: '',
+        giver: '',
+        date: new Date().toISOString().slice(0, 10),
+        memo: '',
+        image: 'https://placehold.co/700x700/FDF2F4/C41E3A?text=GIFT'
+      };
+
+      listEl.innerHTML = draftGifts.length
+        ? draftGifts.map((g, idx) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 bg-panel border ${idx === activeGiftEditIdx ? 'border-crimson' : 'border-neutral-200'} rounded-sm">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${escapeHtml(g.image || '')}" alt="" class="w-11 h-11 object-cover bg-neutral-100 border border-neutral-200 shrink-0" />
+                <div class="min-w-0">
+                  <p class="font-bold truncate">${escapeHtml(g.title || '제목 없음')}</p>
+                  <p class="text-[11px] text-neutral-500 truncate">${escapeHtml(g.giver || '')} · ${escapeHtml(g.date || '')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-gift-edit="${idx}" class="px-2 py-1 text-[11px] font-bold bg-white border border-neutral-300 hover:border-crimson rounded-sm">수정</button>
+                <button type="button" data-gift-del="${idx}" class="px-2 py-1 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-crimson hover:text-white rounded-sm">삭제</button>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-neutral-400 text-center py-4 border border-dashed border-neutral-200">등록된 선물이 없다. 아래에서 추가한다.</p>`;
+
+      document.getElementById('gfTitle').value = item.title || '';
+      document.getElementById('gfGiver').value = item.giver || '';
+      document.getElementById('gfDate').value = item.date || '';
+      document.getElementById('gfMemo').value = item.memo || '';
+      document.getElementById('gfImageUrl').value = draftGiftImage.startsWith('data:') ? '' : (draftGiftImage || '');
+      document.getElementById('gfPreview').src = draftGiftImage || item.image || '';
+      document.getElementById('gfModeLabel').textContent = activeGiftEditIdx >= 0
+        ? `선물 #${activeGiftEditIdx + 1} 수정 중`
+        : '새 선물 추가 중';
+
+      listEl.querySelectorAll('[data-gift-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeGiftEditIdx = Number(btn.dataset.giftEdit);
+          draftGiftImage = draftGifts[activeGiftEditIdx].image || '';
+          renderGiftEditorForm();
+        });
+      });
+
+      listEl.querySelectorAll('[data-gift-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.giftDel);
+          draftGifts.splice(idx, 1);
+          if (activeGiftEditIdx === idx) {
+            activeGiftEditIdx = -1;
+            draftGiftImage = '';
+          } else if (activeGiftEditIdx > idx) {
+            activeGiftEditIdx -= 1;
+          }
+          renderGiftEditorForm();
+        });
+      });
+    }
+
+    // 서브 에디터 렌더러: 사이트/캐릭터 관리
+    function renderSiteEditorForm() {
+      const listEl = document.getElementById('siteCharList');
+      const mainSel = document.getElementById('siteMainCharSelect');
+
+      mainSel.innerHTML = draftCharacters.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === draftMainCharId ? 'selected' : ''}>${escapeHtml(c.nameKr)} (#${escapeHtml(c.code || '--')})</option>`
+      ).join('');
+
+      listEl.innerHTML = draftCharacters.map((c, idx) => {
+        const isMain = c.id === draftMainCharId;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 bg-panel border ${isMain ? 'border-crimson' : 'border-neutral-200'} rounded-sm">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${escapeHtml(c.portrait || '')}" alt="" class="w-10 h-12 object-cover object-top bg-neutral-100 border border-neutral-200 shrink-0" />
+              <div class="min-w-0">
+                <p class="font-bold truncate">${escapeHtml(c.nameKr)} <span class="font-mono text-[10px] text-neutral-400">#${escapeHtml(c.code || '--')}</span></p>
+                <p class="text-[11px] text-neutral-500 truncate">${isMain ? '메인 캐릭터' : '서브 캐릭터'} · ${escapeHtml(c.affiliation || '-')}</p>
+              </div>
+            </div>
+            <button type="button" data-char-del="${idx}" class="px-2.5 py-1 text-[11px] font-bold bg-white border border-neutral-300 hover:bg-crimson hover:text-white rounded-sm shrink-0">삭제</button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-char-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (draftCharacters.length <= 1) {
+            showToast('최소 1명의 캐릭터는 남겨야 한다.');
+            return;
+          }
+          const idx = Number(btn.dataset.charDel);
+          const removed = draftCharacters[idx];
+          draftCharacters.splice(idx, 1);
+          if (draftMainCharId === removed.id) {
+            draftMainCharId = draftCharacters[0].id;
+          }
+          renderSiteEditorForm();
+        });
+      });
+    }
+
+    // 통합 편집기 모달 열기
+    function openEditor(mode) {
+      editorMode = mode;
+      const modal = document.getElementById('editorModal');
+      const body = document.getElementById('editorBody');
+      const title = document.getElementById('editorTitle');
+      const saveBtn = document.getElementById('editorSaveBtn');
+      const hint = document.getElementById('editorHint');
+
+      if (mode === 'CHAR') {
+        const c = getSelectedChar();
+        draftPortraitImage = c.portrait || '';
+        title.textContent = `캐릭터/사진 수정 // ${c.nameKr}`;
+        saveBtn.textContent = '저장';
+        hint.textContent = '사진 URL 또는 압축 업로드 후 저장을 누른다.';
+
+        body.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block"><span class="font-bold block mb-1">이름(한글)</span><input id="edNameKr" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml(c.nameKr)}" /></label>
+            <label class="block"><span class="font-bold block mb-1">영문명</span><input id="edNameEn" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml(c.nameEn || '')}" /></label>
+            <label class="block"><span class="font-bold block mb-1">나이</span><input id="edAge" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml(c.age || '')}" /></label>
+            <label class="block"><span class="font-bold block mb-1">키</span><input id="edHeight" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml(c.height || '')}" /></label>
+            <label class="block sm:col-span-2"><span class="font-bold block mb-1">소속</span><input id="edAff" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml(c.affiliation || '')}" /></label>
+            <label class="block sm:col-span-2"><span class="font-bold block mb-1">태그 (쉼표로 구분)</span><input id="edTags" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml((c.tags || []).join(', '))}" /></label>
+
+            <div class="sm:col-span-2 bg-panel border border-crimson-border p-3 space-y-2.5">
+              <span class="font-bold block">초상화 사진</span>
+              <div class="flex items-start gap-3">
+                <img id="edPortraitPreview" src="${escapeHtml(draftPortraitImage)}" alt="초상화 미리보기" class="w-20 h-26 object-cover object-top border border-neutral-200 bg-white shrink-0" />
+                <div class="flex-1 space-y-2">
+                  <input id="edPortraitUrl" type="text" placeholder="이미지 URL 또는 ./images/..." class="w-full border border-neutral-300 bg-white px-2.5 py-1.5 rounded-sm" value="${escapeHtml(draftPortraitImage.startsWith('data:') ? '' : draftPortraitImage)}" />
+                  <input id="edPortraitFile" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:px-2.5 file:py-1 file:border file:border-ink file:bg-white file:font-bold file:rounded-sm" />
+                </div>
+              </div>
+            </div>
+
+            <label class="block sm:col-span-2"><span class="font-bold block mb-1">한 줄 대사</span><input id="edQuote" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml(c.quote || '')}" /></label>
+            <label class="block sm:col-span-2"><span class="font-bold block mb-1">외형 및 메모</span><textarea id="edBio" rows="4" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm">${escapeHtml(c.bio || '')}</textarea></label>
+          </div>
+        `;
+
+        const urlInput = document.getElementById('edPortraitUrl');
+        const fileInput = document.getElementById('edPortraitFile');
+        const preview = document.getElementById('edPortraitPreview');
+
+        urlInput.addEventListener('input', () => {
+          draftPortraitImage = urlInput.value.trim();
+          if (draftPortraitImage) preview.src = draftPortraitImage;
+        });
+
+        fileInput.addEventListener('change', async () => {
+          const file = fileInput.files?.[0];
+          if (!file) return;
+          try {
+            const compressed = await compressImageFile(file, 900, 0.82);
+            draftPortraitImage = compressed;
+            urlInput.value = '';
+            preview.src = compressed;
+            showToast('사진이 압축되어 적용되었다.');
+          } catch (err) {
+            showToast(err.message || '이미지 처리에 실패했다.');
+          }
+        });
+      } else if (mode === 'PROMPT') {
+        const c = getSelectedChar();
+        draftPrompts = (c.prompts || []).map(p => ({ ...p }));
+        activePromptEditIdx = -1;
+        title.textContent = `프롬프트 수정 // ${c.nameKr}`;
+        saveBtn.textContent = '프롬프트 저장';
+        hint.textContent = '항목별 수정/삭제 후 "프롬프트 저장"을 눌러라.';
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[10px] font-bold text-crimson uppercase tracking-wider">등록된 프롬프트 목록</span>
+                <button id="pmNewBtn" type="button" class="px-2.5 py-1 text-[11px] font-bold bg-ink text-white rounded-sm">+ 새 프롬프트 작성</button>
+              </div>
+              <div id="promptEditorList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="border-t border-crimson-border pt-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="pmModeLabel" class="font-mono text-[11px] font-bold text-ink">새 프롬프트 추가 중</span>
+                <button id="pmApplyItemBtn" type="button" class="px-3 py-1 text-[11px] font-bold bg-ink text-white hover:bg-crimson rounded-sm">목록에 반영</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block"><span class="font-bold block mb-1">제목</span><input id="pmTitle" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" placeholder="예: 기본 포트레이트" /></label>
+                <label class="block"><span class="font-bold block mb-1">모델 / 태그</span><input id="pmModel" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" placeholder="예: NAI V3" /></label>
+                <label class="block sm:col-span-2"><span class="font-bold block mb-1">긍정 프롬프트</span><textarea id="pmPositive" rows="3" class="w-full font-mono border border-neutral-300 p-2.5 rounded-sm"></textarea></label>
+                <label class="block sm:col-span-2"><span class="font-bold block mb-1">부정 프롬프트</span><textarea id="pmNegative" rows="2" class="w-full font-mono border border-neutral-300 p-2.5 rounded-sm"></textarea></label>
+                <label class="block sm:col-span-2"><span class="font-bold block mb-1">메모</span><input id="pmNotes" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" placeholder="Steps, CFG, Seed 등" /></label>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('pmNewBtn').addEventListener('click', () => {
+          activePromptEditIdx = -1;
+          renderPromptEditorForm();
+        });
+
+        document.getElementById('pmApplyItemBtn').addEventListener('click', () => {
+          const titleVal = document.getElementById('pmTitle').value.trim();
+          const modelVal = document.getElementById('pmModel').value.trim();
+          const posVal = document.getElementById('pmPositive').value.trim();
+          const negVal = document.getElementById('pmNegative').value.trim();
+          const notesVal = document.getElementById('pmNotes').value.trim();
+
+          if (!posVal) {
+            showToast('긍정 프롬프트를 입력해라.');
+            return;
+          }
+
+          const entry = {
+            id: activePromptEditIdx >= 0 ? draftPrompts[activePromptEditIdx].id : `p-${Date.now()}`,
+            title: titleVal || '프롬프트',
+            model: modelVal || 'PROMPT',
+            positive: posVal,
+            negative: negVal,
+            notes: notesVal
+          };
+
+          if (activePromptEditIdx >= 0) draftPrompts[activePromptEditIdx] = entry;
+          else draftPrompts.push(entry);
+
+          activePromptEditIdx = -1;
+          renderPromptEditorForm();
+          showToast('목록에 반영됨. 아래 "프롬프트 저장"을 눌러라.');
+        });
+
+        renderPromptEditorForm();
+      } else if (mode === 'COUPLE') {
+        draftCouples = (ARCHIVE_DATA.couples || []).map(cp => ({ ...cp }));
+        activeCoupleEditIdx = -1;
+        title.textContent = '커플 수정';
+        saveBtn.textContent = '커플 저장';
+        hint.textContent = '항목별 수정/삭제 후 "커플 저장"을 눌러라.';
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[10px] font-bold text-crimson uppercase tracking-wider">등록된 커플 목록</span>
+                <button id="cpNewBtn" type="button" class="px-2.5 py-1 text-[11px] font-bold bg-ink text-white rounded-sm">+ 새 커플 작성</button>
+              </div>
+              <div id="coupleEditorList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="border-t border-crimson-border pt-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="cpModeLabel" class="font-mono text-[11px] font-bold text-ink">새 커플 추가 중</span>
+                <button id="cpApplyItemBtn" type="button" class="px-3 py-1 text-[11px] font-bold bg-ink text-white hover:bg-crimson rounded-sm">목록에 반영</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block"><span class="font-bold block mb-1">캐릭터 A</span><select id="cpCharA" class="w-full border border-neutral-300 bg-white px-2.5 py-1.5 rounded-sm"></select></label>
+                <label class="block"><span class="font-bold block mb-1">캐릭터 B</span><select id="cpCharB" class="w-full border border-neutral-300 bg-white px-2.5 py-1.5 rounded-sm"></select></label>
+                <label class="block sm:col-span-2"><span class="font-bold block mb-1">커플 제목</span><input id="cpTitle" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" placeholder="예: 세이렌 × 카일" /></label>
+                <label class="block"><span class="font-bold block mb-1">라벨</span><input id="cpLabel" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" placeholder="예: OFFICIAL PAIRING" /></label>
+                <label class="block"><span class="font-bold block mb-1">기념일 / 날짜</span><input id="cpDate" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" placeholder="예: 2026.12.31" /></label>
+                <label class="block sm:col-span-2"><span class="font-bold block mb-1">관계 설명</span><textarea id="cpDesc" rows="3" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm"></textarea></label>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('cpNewBtn').addEventListener('click', () => {
+          activeCoupleEditIdx = -1;
+          renderCoupleEditorForm();
+        });
+
+        document.getElementById('cpApplyItemBtn').addEventListener('click', () => {
+          const charAId = document.getElementById('cpCharA').value;
+          const charBId = document.getElementById('cpCharB').value;
+          const titleVal = document.getElementById('cpTitle').value.trim();
+          const labelVal = document.getElementById('cpLabel').value.trim();
+          const dateVal = document.getElementById('cpDate').value.trim();
+          const descVal = document.getElementById('cpDesc').value.trim();
+
+          const nameA = ARCHIVE_DATA.characters.find(c => c.id === charAId)?.nameKr || 'A';
+          const nameB = ARCHIVE_DATA.characters.find(c => c.id === charBId)?.nameKr || 'B';
+
+          const entry = {
+            id: activeCoupleEditIdx >= 0 ? draftCouples[activeCoupleEditIdx].id : `cp-${Date.now()}`,
+            charAId,
+            charBId,
+            title: titleVal || `${nameA} × ${nameB}`,
+            label: labelVal || 'PAIRING',
+            date: dateVal,
+            description: descVal
+          };
+
+          if (activeCoupleEditIdx >= 0) draftCouples[activeCoupleEditIdx] = entry;
+          else draftCouples.push(entry);
+
+          activeCoupleEditIdx = -1;
+          renderCoupleEditorForm();
+          showToast('목록에 반영됨. 아래 "커플 저장"을 눌러라.');
+        });
+
+        renderCoupleEditorForm();
+      } else if (mode === 'GIFT') {
+        const c = getSelectedChar();
+        draftGifts = (c.gifts || []).map(g => ({ ...g }));
+        activeGiftEditIdx = -1;
+        draftGiftImage = '';
+        title.textContent = `선물 수정 // ${c.nameKr}`;
+        saveBtn.textContent = '선물 저장';
+        hint.textContent = '선물 항목 추가/수정 후 "선물 저장"을 눌러라.';
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[10px] font-bold text-crimson uppercase tracking-wider">등록된 선물 목록</span>
+                <button id="gfNewBtn" type="button" class="px-2.5 py-1 text-[11px] font-bold bg-ink text-white rounded-sm">+ 새 선물 작성</button>
+              </div>
+              <div id="giftEditorList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="border-t border-crimson-border pt-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span id="gfModeLabel" class="font-mono text-[11px] font-bold text-ink">새 선물 추가 중</span>
+                <button id="gfApplyItemBtn" type="button" class="px-3 py-1 text-[11px] font-bold bg-ink text-white hover:bg-crimson rounded-sm">목록에 반영</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block"><span class="font-bold block mb-1">선물 제목</span><input id="gfTitle" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" /></label>
+                <label class="block"><span class="font-bold block mb-1">보낸 사람</span><input id="gfGiver" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" /></label>
+                <label class="block"><span class="font-bold block mb-1">날짜</span><input id="gfDate" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" /></label>
+                <label class="block"><span class="font-bold block mb-1">메모</span><input id="gfMemo" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" /></label>
+
+                <div class="sm:col-span-2 bg-panel border border-crimson-border p-3 space-y-2.5">
+                  <span class="font-bold block">선물 사진</span>
+                  <div class="flex items-start gap-3">
+                    <img id="gfPreview" src="" alt="선물 미리보기" class="w-20 h-20 object-cover border border-neutral-200 bg-white shrink-0" />
+                    <div class="flex-1 space-y-2">
+                      <input id="gfImageUrl" type="text" placeholder="이미지 URL 또는 ./images/..." class="w-full border border-neutral-300 bg-white px-2.5 py-1.5 rounded-sm" />
+                      <input id="gfImageFile" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:px-2.5 file:py-1 file:border file:border-ink file:bg-white file:font-bold file:rounded-sm" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const urlInput = document.getElementById('gfImageUrl');
+        const fileInput = document.getElementById('gfImageFile');
+        const preview = document.getElementById('gfPreview');
+
+        urlInput.addEventListener('input', () => {
+          draftGiftImage = urlInput.value.trim();
+          if (draftGiftImage) preview.src = draftGiftImage;
+        });
+
+        fileInput.addEventListener('change', async () => {
+          const file = fileInput.files?.[0];
+          if (!file) return;
+          try {
+            const compressed = await compressImageFile(file, 900, 0.82);
+            draftGiftImage = compressed;
+            urlInput.value = '';
+            preview.src = compressed;
+            showToast('선물 사진이 압축되어 적용되었다.');
+          } catch (err) {
+            showToast(err.message || '이미지 처리에 실패했다.');
+          }
+        });
+
+        document.getElementById('gfNewBtn').addEventListener('click', () => {
+          activeGiftEditIdx = -1;
+          draftGiftImage = '';
+          renderGiftEditorForm();
+        });
+
+        document.getElementById('gfApplyItemBtn').addEventListener('click', () => {
+          const titleVal = document.getElementById('gfTitle').value.trim();
+          const giverVal = document.getElementById('gfGiver').value.trim();
+          const dateVal = document.getElementById('gfDate').value.trim();
+          const memoVal = document.getElementById('gfMemo').value.trim();
+          const imgVal = draftGiftImage || urlInput.value.trim() || 'https://placehold.co/700x700/FDF2F4/C41E3A?text=GIFT';
+
+          const entry = {
+            id: activeGiftEditIdx >= 0 ? draftGifts[activeGiftEditIdx].id : `g-${Date.now()}`,
+            title: titleVal || '선물',
+            giver: giverVal || 'From.',
+            date: dateVal,
+            memo: memoVal,
+            image: imgVal
+          };
+
+          if (activeGiftEditIdx >= 0) draftGifts[activeGiftEditIdx] = entry;
+          else draftGifts.push(entry);
+
+          activeGiftEditIdx = -1;
+          draftGiftImage = '';
+          renderGiftEditorForm();
+          showToast('목록에 반영됨. 아래 "선물 저장"을 눌러라.');
+        });
+
+        renderGiftEditorForm();
+      } else if (mode === 'BGM') {
+        draftBgmTitle = ARCHIVE_DATA.bgmTitle || '붉은 야상곡';
+        draftBgmUrl = ARCHIVE_DATA.bgmUrl || '';
+        title.textContent = 'BGM 수정';
+        saveBtn.textContent = 'BGM 저장';
+        hint.textContent = 'URL이나 오디오 파일로 배경음악을 교체한다.';
+
+        body.innerHTML = `
+          <div class="space-y-3">
+            <label class="block"><span class="font-bold block mb-1">트랙 제목</span><input id="bgmTitleInput" type="text" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml(draftBgmTitle)}" /></label>
+            <label class="block"><span class="font-bold block mb-1">오디오 URL (mp3, ogg, wav 등)</span><input id="bgmUrlInput" type="text" placeholder="https://... 또는 ./audio/theme.mp3" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml(draftBgmUrl.startsWith('data:') ? '' : draftBgmUrl)}" /></label>
+            <label class="block"><span class="font-bold block mb-1">내 기기에서 오디오 파일 선택</span><input id="bgmFileInput" type="file" accept="audio/*" class="w-full text-[11px] file:mr-2 file:px-2.5 file:py-1 file:border file:border-ink file:bg-white file:font-bold file:rounded-sm" /></label>
+            <div class="flex items-center gap-2 pt-1">
+              <button id="bgmPreviewBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-ink text-white hover:bg-crimson rounded-sm">미리듣기</button>
+              <button id="bgmClearBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-white border border-neutral-300 hover:border-crimson rounded-sm">기본 신스로 되돌리기</button>
+            </div>
+          </div>
+        `;
+
+        const urlInput = document.getElementById('bgmUrlInput');
+        const fileInput = document.getElementById('bgmFileInput');
+
+        urlInput.addEventListener('input', () => {
+          draftBgmUrl = urlInput.value.trim();
+        });
+
+        fileInput.addEventListener('change', () => {
+          const file = fileInput.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            draftBgmUrl = String(ev.target?.result || '');
+            urlInput.value = '';
+            const titleInput = document.getElementById('bgmTitleInput');
+            if (titleInput && !titleInput.value.trim()) {
+              titleInput.value = file.name.replace(/\.[^/.]+$/, '');
+            }
+            showToast('오디오 파일이 선택되었다.');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('bgmPreviewBtn').addEventListener('click', async () => {
+          const previewUrl = (urlInput.value || '').trim() || draftBgmUrl;
+          isModalPreviewPlaying = true;
+          await playTrackSource(previewUrl);
+          setBgmUI(true);
+        });
+
+        document.getElementById('bgmClearBtn').addEventListener('click', () => {
+          draftBgmUrl = '';
+          urlInput.value = '';
+          fileInput.value = '';
+          stopModalAudioPreview();
+          showToast('기본 신스 BGM으로 설정됨.');
+        });
+      } else if (mode === 'SITE') {
+        draftSiteTitle = ARCHIVE_DATA.siteTitle || 'ARCHIVE // DOSSIER';
+        draftMainCharId = ARCHIVE_DATA.mainCharId || ARCHIVE_DATA.characters[0]?.id || '';
+        draftCharacters = ARCHIVE_DATA.characters.map(c => ({
+          ...c,
+          tags: [...(c.tags || [])],
+          prompts: [...(c.prompts || [])],
+          gifts: [...(c.gifts || [])]
+        }));
+
+        title.textContent = '사이트 / 캐릭터 관리';
+        saveBtn.textContent = '전체 설정 저장';
+        hint.textContent = '사이트 제목, 메인 캐릭터, 캐릭터 추가/삭제를 관리한다.';
+
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block"><span class="font-bold block mb-1">사이트 제목</span><input id="siteTitleInput" class="w-full border border-neutral-300 px-2.5 py-1.5 rounded-sm" value="${escapeHtml(draftSiteTitle)}" /></label>
+              <label class="block"><span class="font-bold block mb-1">메인 캐릭터 지정</span><select id="siteMainCharSelect" class="w-full border border-neutral-300 bg-white px-2.5 py-1.5 rounded-sm"></select></label>
+            </div>
+
+            <div class="border-t border-crimson-border pt-3 space-y-2.5">
+              <span class="font-bold block">새 캐릭터 추가</span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="newCharCode" placeholder="번호 (예: 06)" class="border border-neutral-300 px-2.5 py-1.5 rounded-sm" />
+                <input id="newCharNameKr" placeholder="한글 이름" class="border border-neutral-300 px-2.5 py-1.5 rounded-sm" />
+                <input id="newCharNameEn" placeholder="영문 이름" class="border border-neutral-300 px-2.5 py-1.5 rounded-sm" />
+              </div>
+              <button id="addCharBtn" type="button" class="px-3 py-1.5 text-xs font-bold bg-ink text-white hover:bg-crimson rounded-sm">+ 캐릭터 추가</button>
+            </div>
+
+            <div class="border-t border-crimson-border pt-3">
+              <span class="font-bold block mb-2">캐릭터 목록</span>
+              <div id="siteCharList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('siteMainCharSelect').addEventListener('change', (e) => {
+          draftMainCharId = e.target.value;
+        });
+
+        document.getElementById('addCharBtn').addEventListener('click', () => {
+          const code = document.getElementById('newCharCode').value.trim() || String(draftCharacters.length + 1).padStart(2, '0');
+          const nameKr = document.getElementById('newCharNameKr').value.trim();
+          const nameEn = document.getElementById('newCharNameEn').value.trim() || 'CHARACTER';
+          if (!nameKr) {
+            showToast('한글 이름을 입력해라.');
+            return;
+          }
+          const newId = `c-${Date.now()}`;
+          draftCharacters.push({
+            id: newId,
+            code,
+            nameKr,
+            nameEn,
+            age: '-',
+            height: '-',
+            affiliation: '미정',
+            tags: ['신규'],
+            quote: '“새 기록이 시작되었다.”',
+            bio: '',
+            portrait: `https://placehold.co/600x800/111111/FFFFFF?text=${encodeURIComponent(nameEn)}`,
+            prompts: [],
+            gifts: []
+          });
+          document.getElementById('newCharCode').value = '';
+          document.getElementById('newCharNameKr').value = '';
+          document.getElementById('newCharNameEn').value = '';
+          renderSiteEditorForm();
+          showToast('캐릭터가 추가되었다.');
+        });
+
+        renderSiteEditorForm();
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditor() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 툴바 버튼 연결
+    document.getElementById('openCharEditorBtn').addEventListener('click', () => openEditor('CHAR'));
+    document.getElementById('openPromptEditorBtn').addEventListener('click', () => openEditor('PROMPT'));
+    document.getElementById('openCoupleEditorBtn').addEventListener('click', () => openEditor('COUPLE'));
+    document.getElementById('openGiftEditorBtn').addEventListener('click', () => openEditor('GIFT'));
+    document.getElementById('openBgmEditorBtn').addEventListener('click', () => openEditor('BGM'));
+    document.getElementById('openSiteEditorBtn').addEventListener('click', () => openEditor('SITE'));
+
+    document.getElementById('editorCloseBtn').addEventListener('click', () => {
+      stopModalAudioPreview();
+      closeEditor();
+    });
+    document.getElementById('editorCancelBtn').addEventListener('click', () => {
+      stopModalAudioPreview();
+      closeEditor();
+    });
+
+    // 저장 처리
+    document.getElementById('editorSaveBtn').addEventListener('click', () => {
+      if (editorMode === 'CHAR') {
+        const c = getSelectedChar();
+        const urlVal = document.getElementById('edPortraitUrl').value.trim();
+        c.nameKr = document.getElementById('edNameKr').value.trim() || c.nameKr;
+        c.nameEn = document.getElementById('edNameEn').value.trim();
+        c.age = document.getElementById('edAge').value.trim();
+        c.height = document.getElementById('edHeight').value.trim();
+        c.affiliation = document.getElementById('edAff').value.trim();
+        c.tags = document.getElementById('edTags').value.split(',').map(s => s.trim()).filter(Boolean);
+        c.portrait = draftPortraitImage || urlVal || c.portrait;
+        c.quote = document.getElementById('edQuote').value.trim();
+        c.bio = document.getElementById('edBio').value;
+        if (selectedTag && !c.tags.includes(selectedTag)) selectedTag = null;
+      } else if (editorMode === 'PROMPT') {
+        const c = getSelectedChar();
+        c.prompts = draftPrompts.map(p => ({ ...p }));
+      } else if (editorMode === 'COUPLE') {
+        ARCHIVE_DATA.couples = draftCouples.map(cp => ({ ...cp }));
+      } else if (editorMode === 'GIFT') {
+        const c = getSelectedChar();
+        c.gifts = draftGifts.map(g => ({ ...g }));
+      } else if (editorMode === 'BGM') {
+        const nextTitle = (document.getElementById('bgmTitleInput')?.value || '').trim() || '붉은 야상곡';
+        const urlInputVal = (document.getElementById('bgmUrlInput')?.value || '').trim();
+        const nextUrl = urlInputVal || draftBgmUrl || '';
+        const sourceChanged = nextUrl !== ARCHIVE_DATA.bgmUrl;
+        ARCHIVE_DATA.bgmTitle = nextTitle;
+        ARCHIVE_DATA.bgmUrl = nextUrl;
+        stopModalAudioPreview();
+        if (sourceChanged && isPlaying) {
+          playTrackSource(nextUrl).then(() => setBgmUI(true));
+        }
+      } else if (editorMode === 'SITE') {
+        const nextTitle = (document.getElementById('siteTitleInput')?.value || '').trim() || 'ARCHIVE // DOSSIER';
+        const nextMainId = document.getElementById('siteMainCharSelect')?.value || draftCharacters[0]?.id || '';
+        ARCHIVE_DATA.siteTitle = nextTitle;
+        ARCHIVE_DATA.characters = draftCharacters;
+        ARCHIVE_DATA.mainCharId = ARCHIVE_DATA.characters.some(c => c.id === nextMainId)
+          ? nextMainId
+          : ARCHIVE_DATA.characters[0].id;
+        if (!ARCHIVE_DATA.characters.some(c => c.id === ARCHIVE_DATA.selectedCharId)) {
+          ARCHIVE_DATA.selectedCharId = ARCHIVE_DATA.mainCharId;
+        }
+        selectedTag = null;
+      }
+
+      persistLocal();
+      renderAll();
+      closeEditor();
+      showToast('저장됨!');
+    });
+
+    document.getElementById('resetLocalBtn').addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      showToast('로컬 저장소를 초기화한다.');
+      location.reload();
+    });
+
+    // BGM 오디오 및 웹오디오 신스 폴백
+    const audioEl = new Audio();
+    audioEl.loop = true;
+    audioEl.volume = 0.4;
+    let isPlaying = false;
+    let audioCtx = null;
+    let synthNodes = null;
+
+    function startSynth() {
+      stopSynth();
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      const master = audioCtx.createGain();
+      master.gain.value = Number(document.getElementById('bgmVolume').value) * 0.12;
+      master.connect(audioCtx.destination);
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      o1.type = 'sine';
+      o2.type = 'triangle';
+      o1.frequency.value = 174.61;
+      o2.frequency.value = 261.63;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 380;
+      o1.connect(filter);
+      o2.connect(filter);
+      filter.connect(master);
+      o1.start();
+      o2.start();
+      synthNodes = { o1, o2, master };
+    }
+
+    function stopSynth() {
+      if (!synthNodes) return;
+      try { synthNodes.o1.stop(); synthNodes.o2.stop(); } catch {}
+      synthNodes = null;
+    }
+
+    function stopAllAudio() {
+      try { audioEl.pause(); } catch {}
+      stopSynth();
+    }
+
+    function stopModalAudioPreview() {
+      if (!isModalPreviewPlaying) return;
+      isModalPreviewPlaying = false;
+      stopAllAudio();
+      setBgmUI(false);
+    }
+
+    async function playTrackSource(url) {
+      stopAllAudio();
+      const trimmed = String(url || '').trim();
+      if (!trimmed) {
+        startSynth();
+        return false;
+      }
+      try {
+        if (audioEl.src !== trimmed) {
+          audioEl.src = trimmed;
+          audioEl.load();
+        }
+        await audioEl.play();
+        return true;
+      } catch (err) {
+        console.warn('오디오 재생 실패, 기본 신스로 전환:', err);
+        try { audioEl.pause(); } catch {}
+        startSynth();
+        return false;
+      }
+    }
+
+    function setBgmUI(p) {
+      isPlaying = p;
+      document.getElementById('bgmPlayIcon').classList.toggle('hidden', p);
+      document.getElementById('bgmPauseIcon').classList.toggle('hidden', !p);
+      document.getElementById('bgmEq').classList.toggle('playing', p);
+      document.getElementById('bgmStatusText').textContent = p ? '재생 중' : '정지됨';
+    }
+
+    document.getElementById('bgmPlayBtn').addEventListener('click', async () => {
+      if (isPlaying) {
+        stopModalAudioPreview();
+        stopAllAudio();
+        setBgmUI(false);
+      } else {
+        await playTrackSource(ARCHIVE_DATA.bgmUrl);
+        setBgmUI(true);
+      }
+    });
+
+    document.getElementById('bgmVolume').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      audioEl.volume = v;
+      if (synthNodes) synthNodes.master.gain.value = v * 0.12;
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
